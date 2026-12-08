@@ -371,6 +371,11 @@ canvas{max-height:200px}
 </div>
 <div class="ib" style="background:rgba(66,133,244,.06);border:1px solid rgba(66,133,244,.12)"><div class="tg" style="color:#4285f4">Google Calendar</div><div style="font-size:11px;color:#93bbfc">After logging, tap "Add to Google Calendar" to create an event.</div></div>
 </div>
+<div class="cd" id="mv-card"><h2>Move to Assisting</h2>
+<div style="font-size:12px;color:var(--mt);margin:8px 0 12px;line-height:1.6">Saves all your sessions, check-ins, tap tests and settings as one file. In Assisting, open Fitness → Setup → Import from 4 On 4 Off and pick the file. Nothing is deleted here.</div>
+<button class="bp b-cyan" style="font-size:13px;padding:12px 0" onclick="exportAll()">📤 Export my data</button>
+<div id="mv-st" style="font-size:11px;color:var(--mt);margin-top:8px"></div>
+</div>
 </div>
 
 <div class="ft">4 On 4 Off · S&S Adaptive · v2.0</div>
@@ -836,6 +841,16 @@ document.querySelectorAll(".nv button").forEach(b=>b.onclick=()=>sw(b.dataset.v)
 ["p-w","p-h","p-t"].forEach(id=>{document.getElementById(id).oninput=e=>{const k=id==="p-w"?"w":id==="p-h"?"h":"t";pf[k]=e.target.value;localStorage.setItem("v2_p",JSON.stringify(pf));ubmi();updD()}});
 
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
+
+// ═══ EXPORT (move to Assisting) ═══
+function exportAll(){
+  const d={app:"4on4off",v:2,at:new Date().toISOString(),s:ss,c:checkins,cns:cnsData,p:pf};
+  const txt=JSON.stringify(d), name="4on4off-export-"+todayStr()+".json", st=document.getElementById("mv-st");
+  try{ const f=new File([txt],name,{type:"application/json"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){ navigator.share({files:[f],title:"4 On 4 Off export"}).then(()=>st.textContent="Shared — open it in Assisting.").catch(()=>{}); return; } }catch(e){}
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"})); a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  st.textContent="Saved "+name+" ("+ss.length+" sessions, "+checkins.length+" check-ins, "+cnsData.length+" tap tests).";
+}
 </script>
 </body>
 </html>
